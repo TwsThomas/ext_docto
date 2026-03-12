@@ -1,0 +1,407 @@
+/* ── Panel container (dark mode) ──────────────────────────────────────── */
+
+#dtlb-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 560px;
+  height: 100vh;
+  background: #1e1e2e;
+  border-left: 2px solid #89b4fa;
+  box-shadow: -4px 0 20px rgba(0, 0, 0, 0.5);
+  z-index: 999999;
+  display: flex;
+  flex-direction: column;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 13px;
+  color: #cdd6f4;
+  overflow: hidden;
+  transition: transform 0.25s ease;
+}
+
+#dtlb-panel.dtlb-hidden {
+  transform: translateX(100%);
+}
+
+/* ── Toggle button (non-search pages) ────────────────────────────────── */
+
+#dtlb-toggle {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  z-index: 999999;
+  width: 36px;
+  height: 36px;
+  border-radius: 6px;
+  border: none;
+  background: #313244;
+  color: #89b4fa;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  transition: background 0.15s;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+#dtlb-toggle:hover {
+  background: #45475a;
+}
+
+/* ── Resize handle ───────────────────────────────────────────────────── */
+
+#dtlb-resize-handle {
+  position: absolute;
+  top: 0;
+  left: -4px;
+  width: 8px;
+  height: 100%;
+  cursor: col-resize;
+  z-index: 10;
+  background: transparent;
+}
+
+#dtlb-resize-handle:hover {
+  background: rgba(137, 180, 250, 0.3);
+}
+
+/* ── Header ──────────────────────────────────────────────────────────── */
+
+#dtlb-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: #313244;
+  color: #cdd6f4;
+  flex-shrink: 0;
+  border-bottom: 1px solid #45475a;
+}
+
+#dtlb-title {
+  font-weight: 700;
+  font-size: 15px;
+  color: #89b4fa;
+}
+
+#dtlb-buttons {
+  display: flex;
+  gap: 5px;
+}
+
+#dtlb-buttons button {
+  background: #45475a;
+  border: 1px solid #585b70;
+  color: #cdd6f4;
+  width: 30px;
+  height: 30px;
+  border-radius: 4px;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s;
+}
+
+#dtlb-buttons button:hover {
+  background: #585b70;
+}
+
+#dtlb-buttons button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ── Filters ─────────────────────────────────────────────────────────── */
+
+#dtlb-filters {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px 14px;
+  background: #181825;
+  border-bottom: 1px solid #313244;
+  flex-shrink: 0;
+}
+
+.dtlb-filter-row {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.dtlb-filter-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: #a6adc8;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  flex-shrink: 0;
+}
+
+.dtlb-tag-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  align-items: center;
+}
+
+.dtlb-tag {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-size: 11px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  border: 1px solid transparent;
+}
+
+.dtlb-tag-selected {
+  background: #45475a;
+  color: #cdd6f4;
+  border-color: #585b70;
+}
+
+.dtlb-tag-selected:hover {
+  background: #585b70;
+}
+
+.dtlb-tag-deselected {
+  background: #313244;
+  color: #6c7086;
+  border-color: #45475a;
+}
+
+.dtlb-tag-deselected:hover {
+  background: #45475a;
+  color: #a6adc8;
+}
+
+/* ── Table wrapper ───────────────────────────────────────────────────── */
+
+#dtlb-table-wrap {
+  flex: 1;
+  overflow: auto;
+  padding: 0;
+}
+
+#dtlb-table-wrap::-webkit-scrollbar {
+  width: 6px;
+}
+
+#dtlb-table-wrap::-webkit-scrollbar-track {
+  background: #181825;
+}
+
+#dtlb-table-wrap::-webkit-scrollbar-thumb {
+  background: #45475a;
+  border-radius: 3px;
+}
+
+#dtlb-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+#dtlb-table thead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+#dtlb-table th {
+  background: #313244;
+  color: #89b4fa;
+  font-weight: 600;
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 2px solid #89b4fa;
+  white-space: nowrap;
+}
+
+.dtlb-th-sort {
+  cursor: pointer;
+  user-select: none;
+}
+
+.dtlb-th-sort:hover {
+  background: #45475a;
+}
+
+.dtlb-th-sort.dtlb-sort-asc::after {
+  content: "";
+  font-size: 10px;
+  opacity: 0.8;
+}
+
+.dtlb-th-sort.dtlb-sort-desc::after {
+  content: "";
+  font-size: 10px;
+  opacity: 0.8;
+}
+
+#dtlb-table td {
+  padding: 6px 10px;
+  border-bottom: 1px solid #313244;
+  vertical-align: top;
+  max-width: 180px;
+  word-wrap: break-word;
+}
+
+#dtlb-table tbody tr:hover {
+  background: #292a3a;
+}
+
+#dtlb-table a {
+  color: #89b4fa;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+#dtlb-table a:hover {
+  text-decoration: underline;
+  color: #b4d0fb;
+}
+
+/* ── Secteur color codes ──────────────────────────────────────────────── */
+
+.dtlb-sect-1 {
+  border-left: 3px solid #a6e3a1;
+}
+
+.dtlb-sect-1-optam {
+  border-left: 3px solid #94e2d5;
+}
+
+.dtlb-sect-2 {
+  border-left: 3px solid #f9e2af;
+}
+
+.dtlb-sect-2-optam {
+  border-left: 3px solid #fab387;
+}
+
+.dtlb-sect-3 {
+  border-left: 3px solid #f38ba8;
+}
+
+.dtlb-sect-cell {
+  cursor: default;
+}
+
+/* ── Code postal highlight ───────────────────────────────────────────── */
+
+.dtlb-cp-highlight {
+  font-weight: 700;
+  color: #cdd6f4;
+}
+
+/* ── Tarif cell ──────────────────────────────────────────────────────── */
+
+.dtlb-tarif-cell {
+  color: #a6adc8;
+  line-height: 1.25;
+}
+
+.dtlb-tarif-cell .dtlb-tarif-line {
+  display: block;
+}
+
+/* ── Clickable cells ─────────────────────────────────────────────────── */
+
+.dtlb-addr-cell {
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.dtlb-addr-cell:hover {
+  color: #a6e3a1;
+  text-decoration: underline;
+}
+
+.dtlb-prof-cell {
+  cursor: pointer;
+  transition: color 0.15s;
+}
+
+.dtlb-prof-cell:hover {
+  color: #f9e2af;
+}
+
+/* ── Rating badge inside profession cell (colour by score) ────────────── */
+
+.dtlb-rating {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.dtlb-note-high {
+  color: #a6e3a1;
+}
+
+.dtlb-note-good {
+  color: #94e2d5;
+}
+
+.dtlb-note-mid {
+  color: #f9e2af;
+}
+
+.dtlb-note-low {
+  color: #fab387;
+}
+
+.dtlb-note-poor {
+  color: #f38ba8;
+}
+
+.dtlb-note-none {
+  color: #6c7086;
+}
+
+/* ── RDV cell click-cycling colors ───────────────────────────────────── */
+
+.dtlb-rdv-cell {
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s, color 0.15s;
+  border-radius: 2px;
+}
+
+.dtlb-rdv-cell-infinity {
+  color: #6c7086;
+  font-style: italic;
+}
+
+.dtlb-rdv-cell-null {
+  color: #45475a;
+  font-style: italic;
+}
+
+.dtlb-rdv-green {
+  background: #1e4620 !important;
+  color: #a6e3a1 !important;
+}
+
+.dtlb-rdv-red {
+  background: #4e1a1a !important;
+  color: #f38ba8 !important;
+}
+
+/* ── Count footer ────────────────────────────────────────────────────── */
+
+#dtlb-count {
+  padding: 8px 14px;
+  text-align: right;
+  font-size: 12px;
+  color: #6c7086;
+  background: #181825;
+  border-top: 1px solid #313244;
+  flex-shrink: 0;
+}

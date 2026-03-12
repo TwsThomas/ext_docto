@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    body {
+      width: 280px;
+      padding: 12px 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
+      color: #1a1a1a;
+      margin: 0;
+    }
+    h1 {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0 0 12px 0;
+      color: #107aca;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .toggle-label {
+      flex: 1;
+    }
+    .toggle {
+      position: relative;
+      width: 40px;
+      height: 22px;
+      background: #c5cdd6;
+      border-radius: 11px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .toggle.on {
+      background: #107aca;
+    }
+    .toggle::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 18px;
+      height: 18px;
+      background: #fff;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+      transition: transform 0.2s;
+    }
+    .toggle.on::after {
+      transform: translateX(18px);
+    }
+    .meta {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid #e0e6ed;
+      font-size: 11px;
+      color: #6c757d;
+    }
+    .meta p {
+      margin: 4px 0;
+    }
+  </style>
+</head>
+<body>
+  <h1>Doctolib Scraper</h1>
+  <div class="row">
+    <span class="toggle-label">Afficher le panel sur les pages de recherche</span>
+    <div id="toggle" class="toggle" role="switch" aria-checked="true"></div>
+  </div>
+  <div class="meta">
+    <p id="version">Version —</p>
+    <p id="updated">Mise à jour —</p>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>
