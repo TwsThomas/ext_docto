@@ -437,16 +437,32 @@
     panelEl.innerHTML = `
       <div id="dtlb-resize-handle"></div>
       <div id="dtlb-header">
-        <span id="dtlb-title">Doctolib Scraper</span>
-        <div id="dtlb-buttons">
-          <button id="dtlb-eye" title="Ouvrir Google + Doctolib par lots pour récupérer notes et tarifs">&#x1f441;</button>
-          <button id="dtlb-maxiscroll" title="Clic : 5 pages. Clic droit : 10 pages. Scroll + scrape puis fermer.">&#x2922;</button>
-          <button id="dtlb-scroll" title="Scroller la page">&#x21f5;</button>
-          <button id="dtlb-refresh" title="Rafraîchir (re-scrape)">&#x21bb;</button>
-          <button id="dtlb-clear" title="Effacer le storage">&#x1f5d1;</button>
-          <button id="dtlb-export" title="Exporter CSV">&#x2913;</button>
-          <button id="dtlb-close" title="Fermer">&times;</button>
+        <div id="dtlb-header-start">
+          <span id="dtlb-title">Doctolib Scanner</span>
+          <div id="dtlb-buttons">
+            <div class="dtlb-actions-wrap">
+              <div class="dtlb-split-group">
+                <button type="button" id="dtlb-scroll" class="dtlb-main-btn" title="Scroller la page et mettre à jour les données">
+                  <svg class="dtlb-icon-eye" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3.25"/></svg>
+                </button>
+                <button type="button" id="dtlb-menu-toggle" title="Autres actions" aria-expanded="false" aria-haspopup="true" aria-controls="dtlb-dropdown">
+                  <svg class="dtlb-icon-chevron" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                </button>
+              </div>
+              <div id="dtlb-dropdown" role="menu">
+                <button type="button" id="dtlb-maxiscroll" role="menuitem" title="Clic : 5 pages. Clic droit : 10 pages. Scroll + scrape puis fermer.">
+                  <svg class="dtlb-icon-five-eyes" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(0.35,1.15)"><path d="M0 3.2s0.9-2.25 2.75-2.25 2.75 2.25 2.75 2.25-0.9 2.25-2.75 2.25-2.75-2.25-2.75-2.25z"/><circle cx="2.75" cy="3.2" r="0.82" fill="currentColor" stroke="none"/></g><g transform="translate(14.15,1.15)"><path d="M0 3.2s0.9-2.25 2.75-2.25 2.75 2.25 2.75 2.25-0.9 2.25-2.75 2.25-2.75-2.25-2.75-2.25z"/><circle cx="2.75" cy="3.2" r="0.82" fill="currentColor" stroke="none"/></g><g transform="translate(7.25,7.75)"><path d="M0 3.2s0.9-2.25 2.75-2.25 2.75 2.25 2.75 2.25-0.9 2.25-2.75 2.25-2.75-2.25-2.75-2.25z"/><circle cx="2.75" cy="3.2" r="0.82" fill="currentColor" stroke="none"/></g><g transform="translate(0.35,14.35)"><path d="M0 3.2s0.9-2.25 2.75-2.25 2.75 2.25 2.75 2.25-0.9 2.25-2.75 2.25-2.75-2.25-2.75-2.25z"/><circle cx="2.75" cy="3.2" r="0.82" fill="currentColor" stroke="none"/></g><g transform="translate(14.15,14.35)"><path d="M0 3.2s0.9-2.25 2.75-2.25 2.75 2.25 2.75 2.25-0.9 2.25-2.75 2.25-2.75-2.25-2.75-2.25z"/><circle cx="2.75" cy="3.2" r="0.82" fill="currentColor" stroke="none"/></g></svg>
+                </button>
+                <button type="button" id="dtlb-clear" role="menuitem" title="Effacer le storage">&#x1f5d1;</button>
+                <button type="button" id="dtlb-export" role="menuitem" title="Exporter CSV">&#x2913;</button>
+                <button type="button" id="dtlb-eye" role="menuitem" title="Ouvrir Google + Doctolib par lots pour récupérer notes et tarifs">
+                  <svg class="dtlb-icon-google" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
+        <button type="button" id="dtlb-close" title="Fermer">&times;</button>
       </div>
       <div id="dtlb-filters">
         <div class="dtlb-filter-row">
@@ -499,9 +515,9 @@
         renderTable(sortDoctors(getFilteredDoctors()));
       });
 
-    document
-      .getElementById("dtlb-refresh")
-      .addEventListener("click", async () => {
+    const refreshBtn = document.getElementById("dtlb-refresh");
+    if (refreshBtn) {
+      refreshBtn.addEventListener("click", async () => {
         const fresh = scrapeDoctors();
         const existing = await loadDoctors();
         allDoctors = mergeDoctors(existing, fresh);
@@ -509,6 +525,7 @@
         populateFilters();
         renderTable(sortDoctors(getFilteredDoctors()));
       });
+    }
 
     document
       .getElementById("dtlb-clear")
@@ -542,6 +559,32 @@
         if (btn) btn.disabled = false;
       }
     });
+
+    (function initMoreMenu() {
+      const toggle = document.getElementById("dtlb-menu-toggle");
+      const dropdown = document.getElementById("dtlb-dropdown");
+      let menuOpen = false;
+      function setMenuOpen(v) {
+        menuOpen = v;
+        if (dropdown) dropdown.classList.toggle("dtlb-dropdown-open", v);
+        if (toggle) toggle.setAttribute("aria-expanded", v ? "true" : "false");
+      }
+      if (toggle && dropdown) {
+        toggle.addEventListener("click", (e) => {
+          e.stopPropagation();
+          setMenuOpen(!menuOpen);
+        });
+        dropdown.addEventListener("click", () => setMenuOpen(false));
+        document.addEventListener("click", (e) => {
+          if (!menuOpen) return;
+          if (toggle.contains(e.target) || dropdown.contains(e.target)) return;
+          setMenuOpen(false);
+        });
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && menuOpen) setMenuOpen(false);
+        });
+      }
+    })();
 
     (function addMaxiScrollHandlers() {
       const btn = document.getElementById("dtlb-maxiscroll");
