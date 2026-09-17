@@ -1,0 +1,1300 @@
+{
+ "total": 401,
+ "healthcareProviders": [
+  {
+   "cloudinaryPublicId": "qau5j9d6qi7scz2c2i00",
+   "id": "profile-141319;practice-371486;masseur-kinesitherapeute-osteopathe",
+   "languages": [
+    "gb",
+    "fr"
+   ],
+   "link": "/masseur-kinesitherapeute/paris/maxime-de-labeau?pid=practice-371486",
+   "location": {
+    "address": "24 Rue Oberkampf",
+    "city": "Paris",
+    "country": "fr",
+    "lat": 48.8635098,
+    "lng": 2.3696782,
+    "zipcode": "75011",
+    "distanceInMeters": null
+   },
+   "name": "DE LABEAU",
+   "references": {
+    "id": 141319,
+    "type": "public_profile",
+    "practiceId": 371486
+   },
+   "services": [
+    "profile",
+    "onlineBooking"
+   ],
+   "administrativeArea": [],
+   "exactMatch": true,
+   "firstName": "Maxime",
+   "gender": null,
+   "matchedVisitMotive": {
+    "agendaIds": [
+     224215
+    ],
+    "allowNewPatients": true,
+    "fee": null,
+    "insuranceSector": {
+     "split": false,
+     "type": null
+    },
+    "name": "Première séance de kinésithérapie",
+    "visitMotiveId": 1428420
+   },
+   "minimumFee": null,
+   "onlineBooking": {
+    "agendaIds": [
+     224215
+    ],
+    "telehealth": false,
+    "bookableOrganizationSpecialities": []
+   },
+   "organizationStatus": null,
+   "paymentMeans": [],
+   "regulationSector": "contracted",
+   "speciality": {
+    "name": "Masseur-kinésithérapeute",
+    "slug": "masseur-kinesitherapeute"
+   },
+   "title": null,
+   "type": "INDIVIDUAL_PRACTITIONER"
+  },
+  {
+   "cloudinaryPublicId": "answ9eocyw5did7sc7th",
+   "id": "profile-20548;practice-820556;masseur-kinesitherapeute-osteopathe",
+   "languages": [],
+   "link": "/masseur-kinesitherapeute/paris/karim-benalikhoudja?pid=practice-820556",
+   "location": {
+    "address": "22 Rue Rochebrune",
+    "city": "Paris",
+    "country": "fr",
+    "lat": 48.8613459,
+    "lng": 2.3803385,
+    "zipcode": "75011",
+    "distanceInMeters": null
+   },
+   "name": "BENALIKHOUDJA",
+   "references": {
+    "id": 20548,
+    "type": "public_profile",
+    "practiceId": 820556
+   },
+   "services": [
+    "profile",
+    "onlineBooking"
+   ],
+   "administrativeArea": [],
+   "exactMatch": true,
+   "firstName": "Karim",
+   "gender": "male",
+   "matchedVisitMotive": {
+    "agendaIds": [
+     27290
+    ],
+    "allowNewPatients": true,
+    "fee": null,
+    "insuranceSector": {
+     "split": false,
+     "type": null
+    },
+    "name": "Première séance de rééducation du membre inférieur",
+    "visitMotiveId": 2633970
+   },
+   "minimumFee": null,
+   "onlineBooking": {
+    "agendaIds": [
+     27290
+    ],
+    "telehealth": false,
+    "bookableOrganizationSpecialities": []
+   },
+   "organizationStatus": null,
+   "paymentMeans": [
+    "cash",
+    "check",
+    "credit_card"
+   ],
+   "regulationSector": "contracted",
+   "speciality": {
+    "name": "Masseur-kinésithérapeute",
+    "slug": "masseur-kinesitherapeute"
+   },
+   "title": "",
+   "type": "INDIVIDUAL_PRACTITIONER"
+  },
+  {
+   "cloudinaryPublicId": "odgox8trwutdzuahtsnq",
+   "id": "profile-308177;practice-727910;masseur-kinesitherapeute-osteopathe",
+   "languages": [
+    "fr"
+   ],
+   "link": "/masseur-kinesitherapeute/paris/cedric-geneste?pid=practice-727910",
+   "location": {
+    "address": "6 Rue du Dahomey",
+    "city": "Paris",
+    "country": "fr",
+    "lat": 48.8509992,
+    "lng": 2.3825256,
+    "zipcode": "75011",
+    "distanceInMeters": null
+   },
+   "name": "Geneste",
+   "references": {
+    "id": 308177,
+    "type": "public_profile",
+    "practiceId": 727910
+   },
+   "services": [
+    "profile",
+    "onlineBooking"
+   ],
+   "administrativeArea": [],
+   "exactMatch": true,
+   "firstName": "Cedric",
+   "gender": "male",
+   "matchedVisitMotive": {
+    "agendaIds": [
+     540257
+    ],
+    "allowNewPatients": true,
+    "fee": null,
+    "insuranceSector": {
+     "split": false,
+     "type": null
+    },
+    "name": "Rééducation de la main",
+    "visitMotiveId": 15037752
+   },
+   "minimumFee": null,
+   "onlineBooking": {
+    "agendaIds": [
+     540257
+    ],
+    "telehealth": false,
+    "bookableOrganizationSpecialities": []
+   },
+   "organizationStatus": null,
+   "paymentMeans": [
+    "cash",
+    "check",
+    "credit_card"
+   ],
+   "regulationSector": "contracted",
+   "speciality": {
+    "name": "Masseur-kinésithérapeute",
+    "slug": "masseur-kinesitherapeute"
+   },
+   "title": "",
+   "type": "INDIVIDUAL_PRACTITIONER"
+  },
+  {
+   "cloudinaryPublicId": "p0jv2bjavhk83g7txban",
+   "id": "profile-1520929;practice-716597;masseur-kinesitherapeute-osteopathe",
+   "languages": [
+    "fr"
+   ],
+   "link": "/osteopathe/paris/laetitia-taberlet-richard?pid=practice-716597",
+   "location": {
+    "address": "21 Rue Titon",
+    "city": "Paris",
+    "country": "fr",
+    "lat": 48.85210439999999,
+    "lng": 2.3861885,
+    "zipcode": "75011",
+    "distanceInMeters": null
+   },
+   "name": "TABERLET RICHARD",
+   "references": {
+    "id": 1520929,
+    "type": "public_profile",
+    "practiceId": 716597
+   },
+   "services": [
+    "profile",
+    "onlineBooking"
+   ],
+   "administrativeArea": [],
+   "exactMatch": true,
+   "firstName": "LAETITIA",
+   "gender": null,
+   "matchedVisitMotive": {
+    "agendaIds": [
+     2336217
+    ],
+    "allowNewPatients": true,
+    "fee": null,
+    "insuranceSector": {
+     "split": false,
+     "type": null
+    },
+    "name": "Première consultation d'ostéopathie",
+    "visitMotiveId": 14781655
+   },
+   "minimumFee": null,
+   "onlineBooking": {
+    "agendaIds": [
+     2336217
+    ],
+    "telehealth": false,
+    "bookableOrganizationSpecialities": []
+   },
+   "organizationStatus": null,
+   "paymentMeans": [
+    "cash",
+    "check",
+    "bank_transfer"
+   ],
+   "regulationSector": null,
+   "speciality": {
+    "name": "Ostéopathe",
+    "slug": "osteopathe"
+   },
+   "title": "",
+   "type": "INDIVIDUAL_PRACTITIONER"
+  },
+  {
+   "cloudinaryPublicId": "ejl0tikai0olvn7ggvo6",
+   "id": "profile-854589;practice-297872;masseur-kinesitherapeute-osteopathe",
+   "languages": [
+    "gb",
+    "es",
+    "pt"
+   ],
+   "link": "/masseur-kinesitherapeute/paris/orphee-syronimo?pid=practice-297872",
+   "location": {
+    "address": "117 Boulevard Voltaire",
+    "city": "Paris",
+    "country": "fr",
+    "lat": 48.8573154,
+    "lng": 2.3817591,
+    "zipcode": "75011",
+    "distanceInMeters": null
+   },
+   "name": "Synodinos",
+   "references": {
+    "id": 854589,
+    "type": "public_profile",
+    "practiceId": 297872
+   },
+   "services": [
+    "profile",
+    "onlineBooking"
+   ],
+   "administrativeArea": [],
+   "exactMatch": true,
+   "firstName": "Orphée",
+   "gender": "male",
+   "matchedVisitMotive": {
+    "agendaIds": [
+     2590995
+    ],
+    "allowNewPatients": true,
+    "fee": null,
+    "insuranceSector": {
+     "split": false,
+     "type": null
+    },
+    "name": "Première séance de kinésithérapie",
+    "visitMotiveId": 6079591
+   },
+   "minimumFee": null,
+   "onlineBooking": {
+    "agendaIds": [
+     2590995
+    ],
+    "telehealth": false,
+    "bookableOrganizationSpecialities": []
+   },
+   "organizationStatus": null,
+   "paymentMeans": [
+    "cash",
+    "check",
+    "bank_transfer"
+   ],
+   "regulationSector": "contracted",
+   "speciality": {
+    "name": "Masseur-kinésithérapeute",
+    "slug": "masseur-kinesitherapeute"
+   },
+   "title": "",
+   "type": "INDIVIDUAL_PRACTITIONER"
+  },
+  {
+   "cloudinaryPublicId": "rzaoghwrsxqofq1fgioz",
+   "id": "profile-112633;practice-68441;masseur-kinesitherapeute-osteopathe",
+   "languages": [
+    "gb",
+    "es",
+    "fr"
+   ],
+   "link": "/masseur-kinesitherapeute/paris/pierre-morquin?pid=practice-68441",
+   "location": {
+    "address": "30 Rue de Charonne",
+    "city": "Paris",
+    "country": "fr",
+    "lat": 48.8532149,
+    "lng": 2.3757713999999623,
+    "zipcode": "75011",
+    "distanceInMeters": null
+   },
+   "name": "MORQUIN",
+   "references": {
+    "id": 112633,
+    "type": "public_profile",
+    "practiceId": 68441
+   },
+   "services": [
+    "profile",
+    "onlineBooking"
+   ],
+   "administrativeArea": [],
+   "exactMatch": true,
+   "firstName": "PIERRE",
+   "gender": "male",
+   "matchedVisitMotive": {
+    "agendaIds": [
+     175475
+    ],
+    "allowNewPatients": true,
+    "fee": null,
+    "insuranceSector": {
+     "split": false,
+     "type": null
+    },
+    "name": "Consultation d'ostéopathie",
+    "visitMotiveId": 1044798
+   },
+   "minimumFee": null,
+   "onlineBooking": {
+    "agendaIds": [
+     175475
+    ],
+    "telehealth": false,
+    "bookableOrganizationSpecialities": []
+   },
+   "organizationStatus": null,
+   "paymentMeans": [
+    "cash",
+    "check",
+    "credit_card"
+   ],
+   "regulationSector": "non_contracted",
+   "speciality": {
+    "name": "Masseur-kinésithérapeute",
+    "slug": "masseur-kinesitherapeute"
+   },
+   "title": null,
+   "type": "INDIVIDUAL_PRACTITIONER"
+  },
+  {
+   "cloudinaryPublicId": "nedlbn6epwjl7s0mb2it",
+   "id": "profile-73105;practice-500643;masseur-kinesitherapeute-osteopathe",
+   "languages": [
+    "gb",
+    "fr"
+   ],
+   "link": "/masseur-kinesitherapeute/paris/marion-bourgineau?pid=practice-500643",
+   "location": {
+    "address": "107 Avenue Parmentier",
+    "city": "Paris",
+    "country": "fr",
+    "lat": 48.8674334,
+    "lng": 2.3726999,
+    "zipcode": "75011",
+    "distanceInMeters": null
+   },
+   "name": "BOURGINEAU",
+   "references": {
+    "id": 73105,
+    "type": "public_profile",
+    "practiceId": 500643
+   },
+   "services": [
+    "profile",
+    "onlineBooking"
+   ],
+   "administrativeArea": [],
+   "exactMatch": true,
+   "firstName": "Marion",
+   "gender": null,
+   "matchedVisitMotive": {
+    "agendaIds": [
+     1513377
+    ],
+    "allowNewPatients": true,
+    "fee": null,
+    "insuranceSector": {
+     "split": false,
+     "type": null
+    },
+    "name": "Première séance de rééducation du rachis (dos, cervicales...)",
+    "visitMotiveId": 9813197
+   },
+   "minimumFee": null,
+   "onlineBooking": {
+    "agendaIds": [
+     1513377
+    ],
+    "telehealth": false,
+    "bookableOrganizationSpecialities": []
+   },
+   "organizationStatus": null,
+   "paymentMeans": [
+    "cash",
+    "check",
+    "credit_card"
+   ],
+   "regulationSector": "contracted",
+   "speciality": {
+    "name": "Masseur-kinésithérapeute",
+    "slug": "masseur-kinesitherapeute"
+   },
+   "title": null,
+   "type": "INDIVIDUAL_PRACTITIONER"
+  },
+  {
+   "cloudinaryPublicId": "khlyqd6zhq15wv4wusew",
+   "id": "profile-1189854;practice-819013;masseur-kinesitherapeute-osteopathe",
+   "languages": [
+    "fr"
+   ],
+   "link": "/masseur-kinesitherapeute/paris/leila-ben-ayed-paris?pid=practice-819013",
+   "location": {
+    "address": "5bis Place Léon Blum",
+    "city": "Paris",
+    "country": "fr",
+    "lat": 48.8578547,
+    "lng": 2.3792738,
+    "zipcode": "75011",
+    "distanceInMeters": null
+   },
+   "name": "BEN AYED",
+   "references": {
+    "id": 1189854,
+    "type": "public_profile",
+    "practiceId": 819013
+   },
+   "services": [
+    "profile",
+    "onlineBooking"
+   ],
+   "administrativeArea": [],
+   "exactMatch": true,
+   "firstName": "LEÏLA",
+   "gender": "female",
+   "matchedVisitMotive": {
+    "agendaIds": [
+     2618500
+    ],
+    "allowNewPatients": true,
+    "fee": null,
+    "insuranceSector": {
+     "split": false,
+     "type": null
+    },
+    "name": "Première consultation d'ostéopathie",
+    "visitMotiveId": 16256070
+   },
+   "minimumFee": null,
+   "onlineBooking": {
+    "agendaIds": [
+     2618500
+    ],
+    "telehealth": false,
+    "bookableOrganizationSpecialities": []
+   },
+   "organizationStatus": null,
+   "paymentMeans": [
+    "cash",
+    "check",
+    "credit_card",
+    "bank_transfer"
+   ],
+   "regulationSector": null,
+   "speciality": {
+    "name": "Masseur-kinésithérapeute",
+    "slug": "masseur-kinesitherapeute"
+   },
+   "title": "",
+   "type": "INDIVIDUAL_PRACTITIONER"
+  },
+  {
+   "cloudinaryPublicId": "g03qkvscvwnw5l5x0bc2",
+   "id": "profile-216279;practice-811614;masseur-kinesitherapeute-osteopathe",
+   "languages": [
+    "gb",
+    "es"
+   ],
+   "link": "/masseur-kinesitherapeute/paris/sarah-sin?pid=practice-811614",
+   "location": {
+    "address": "5bis Place Léon Blum",
+    "city": "Paris",
+    "country": "fr",
+    "lat": 48.8578547,
+    "lng": 2.3792738,
+    "zipcode": "75011",
+    "distanceInMeters": null
+   },
+   "name": "SIN",
+   "references": {
+    "id": 216279,
+    "type": "public_profile",
+    "practiceId": 811614
+   },
+   "services": [
+    "profile",
+    "onlineBooking"
+   ],
+   "administrativeArea": [],
+   "exactMatch": true,
+   "firstName": "Sarah",
+   "gender": "female",
+   "matchedVisitMotive": {
+    "agendaIds": [
+     2673187
+    ],
+    "allowNewPatients": true,
+    "fee": null,
+    "insuranceSector": {
+     "split": false,
+     "type": null
+    },
+    "name": "Première séance de kinésithérapie (30min)",
+    "visitMotiveId": 16989620
+   },
+   "minimumFee": null,
+   "onlineBooking": {
+    "agendaIds": [
+     2673187
+    ],
+    "telehealth": false,
+    "bookableOrganizationSpecialities": []
+   },
+   "organizationStatus": null,
+   "paymentMeans": [
+    "cash",
+    "check",
+    "credit_card",
+    "bank_transfer"
+   ],
+   "regulationSector": "contracted",
+   "speciality": {
+    "name": "Masseur-kinésithérapeute",
+    "slug": "masseur-kinesitherapeute"
+   },
+   "title": null,
+   "type": "INDIVIDUAL_PRACTITIONER"
+  },
+  {
+   "cloudinaryPublicId": "v08sox8ndnqirfcdbwol",
+   "id": "profile-170876;practice-112191;masseur-kinesitherapeute-osteopathe",
+   "languages": [
+    "fr"
+   ],
+   "link": "/masseur-kinesitherapeute/paris/laura-chauffour?pid=practice-112191",
+   "location": {
+    "address": "3bis Avenue de Bouvines",
+    "city": "Paris",
+    "country": "fr",
+    "lat": 48.8500173,
+    "lng": 2.3959603000000698,
+    "zipcode": "75011",
+    "distanceInMeters": null
+   },
+   "name": "CHAUFFOUR",
+   "references": {
+    "id": 170876,
+    "type": "public_profile",
+    "practiceId": 112191
+   },
+   "services": [
+    "profile",
+    "onlineBooking"
+   ],
+   "administrativeArea": [],
+   "exactMatch": true,
+   "firstName": "Laura",
+   "gender": "female",
+   "matchedVisitMotive": {
+    "agendaIds": [
+     283665
+    ],
+    "allowNewPatients": true,
+    "fee": null,
+    "insuranceSector": {
+     "split": false,
+     "type": null
+    },
+    "name": "Kinésithérapie : première séance ",
+    "visitMotiveId": 14749284
+   },
+   "minimumFee": null,
+   "onlineBooking": {
+    "agendaIds": [
+     283665
+    ],
+    "telehealth": false,
+    "bookableOrganizationSpecialities": []
+   },
+   "organizationStatus": null,
+   "paymentMeans": [
+    "cash",
+    "check",
+    "credit_card"
+   ],
+   "regulationSector": "contracted",
+   "speciality": {
+    "name": "Masseur-kinésithérapeute",
+    "slug": "masseur-kinesitherapeute"
+   },
+   "title": null,
+   "type": "INDIVIDUAL_PRACTITIONER"
+  },
+  {
+   "cloudinaryPublicId": "default_doctor_avatar_m",
+   "id": "profile-1705332;practice-775497;masseur-kinesitherapeute-osteopathe",
+   "languages": [
+    "de",
+    "gb"
+   ],
+   "link": "/masseur-kinesitherapeute/paris/bastien-lutfalla-paris?pid=practice-775497",
+   "location": {
+    "address": "144 Rue de Charonne",
+    "city": "Paris",
+    "country": "fr",
+    "lat": 48.8552821,
+    "lng": 2.3890095,
+    "zipcode": "75011",
+    "distanceInMeters": null
+   },
+   "name": "Lutfalla",
+   "references": {
+    "id": 1705332,
+    "type": "public_profile",
+    "practiceId": 775497
+   },
+   "services": [
+    "profile"
+   ],
+   "administrativeArea": [],
+   "exactMatch": true,
+   "firstName": "Bastien",
+   "gender": null,
+   "matchedVisitMotive": null,
+   "minimumFee": null,
+   "onlineBooking": {
+    "agendaIds": [
+     2569506
+    ],
+    "telehealth": false,
+    "bookableOrganizationSpecialities": []
+   },
+   "organizationStatus": null,
+   "paymentMeans": [
+    "cash",
+    "check",
+    "credit_card",
+    "bank_transfer"
+   ],
+   "regulationSector": "contracted",
+   "speciality": {
+    "name": "Masseur-kinésithérapeute",
+    "slug": "masseur-kinesitherapeute"
+   },
+   "title": null,
+   "type": "INDIVIDUAL_PRACTITIONER"
+  },
+  {
+   "cloudinaryPublicId": "niiatq3bvlo01p3mhluy",
+   "id": "profile-308292;practice-23009;masseur-kinesitherapeute-osteopathe",
+   "languages": [],
+   "link": "/masseur-kinesitherapeute/paris/stevens-kangni-foli-paris?pid=practice-23009",
+   "location": {
+    "address": "16 Avenue Gambetta",
+    "city": "Paris",
+    "country": "fr",
+    "lat": 48.8632231,
+    "lng": 2.3893007000000352,
+    "zipcode": "75020",
+    "distanceInMeters": 665.77
+   },
+   "name": "KANGNI-FOLI",
+   "references": {
+    "id": 308292,
+    "type": "public_profile",
+    "practiceId": 23009
+   },
+   "services": [
+    "profile",
+    "onlineBooking"
+   ],
+   "administrativeArea": [],
+   "exactMatch": false,
+   "firstName": "Stevens",
+   "gender": "male",
+   "matchedVisitMotive": {
+    "agendaIds": [
+     539490
+    ],
+    "allowNewPatients": true,
+    "fee": null,
+    "insuranceSector": {
+     "split": false,
+     "type": null
+    },
+    "name": "Bilan kinésithérapie : 1ère séance (1h)",
+    "visitMotiveId": 14534435
+   },
+   "minimumFee": null,
+   "onlineBooking": {
+    "agendaIds": [
+     539490
+    ],
+    "telehealth": false,
+    "bookableOrganizationSpecialities": []
+   },
+   "organizationStatus": null,
+   "paymentMeans": [
+    "cash",
+    "check",
+    "credit_card"
+   ],
+   "regulationSector": null,
+   "speciality": {
+    "name": "Masseur-kinésithérapeute",
+    "slug": "masseur-kinesitherapeute"
+   },
+   "title": "",
+   "type": "INDIVIDUAL_PRACTITIONER"
+  },
+  {
+   "cloudinaryPublicId": "fzw65as2wgttl5galtuy",
+   "id": "profile-136419;practice-86045;masseur-kinesitherapeute-osteopathe",
+   "languages": [
+    "fr"
+   ],
+   "link": "/osteopathe/paris/jean-marc-gardil?pid=practice-86045",
+   "location": {
+    "address": "81/83 Avenue Ledru-Rollin",
+    "city": "Paris",
+    "country": "fr",
+    "lat": 48.8506296,
+    "lng": 2.375185399999964,
+    "zipcode": "75012",
+    "distanceInMeters": 1150.18
+   },
+   "name": "GARDIL",
+   "references": {
+    "id": 136419,
+    "type": "public_profile",
+    "practiceId": 86045
+   },
+   "services": [
+    "profile",
+    "onlineBooking"
+   ],
+   "administrativeArea": [],
+   "exactMatch": false,
+   "firstName": "JEAN-MARC",
+   "gender": "male",
+   "matchedVisitMotive": {
+    "agendaIds": [
+     215877
+    ],
+    "allowNewPatients": true,
+    "fee": null,
+    "insuranceSector": {
+     "split": false,
+     "type": null
+    },
+    "name": "Première consultation d'ostéopathie",
+    "visitMotiveId": 15960420
+   },
+   "minimumFee": null,
+   "onlineBooking": {
+    "agendaIds": [
+     215877
+    ],
+    "telehealth": false,
+    "bookableOrganizationSpecialities": []
+   },
+   "organizationStatus": null,
+   "paymentMeans": [
+    "cash",
+    "check",
+    "credit_card"
+   ],
+   "regulationSector": null,
+   "speciality": {
+    "name": "Ostéopathe",
+    "slug": "osteopathe"
+   },
+   "title": null,
+   "type": "INDIVIDUAL_PRACTITIONER"
+  },
+  {
+   "cloudinaryPublicId": "t2uirvszeljlb8xik2ck",
+   "id": "profile-80121;practice-46422;masseur-kinesitherapeute-osteopathe",
+   "languages": [
+    "gb",
+    "fr"
+   ],
+   "link": "/osteopathe/paris/romain-toesca?pid=practice-46422",
+   "location": {
+    "address": "20 Rue Villehardouin",
+    "city": "Paris",
+    "country": "fr",
+    "lat": 48.8588664,
+    "lng": 2.365185800000063,
+    "zipcode": "75003",
+    "distanceInMeters": 1204.55
+   },
+   "name": "TOESCA",
+   "references": {
+    "id": 80121,
+    "type": "public_profile",
+    "practiceId": 46422
+   },
+   "services": [
+    "profile",
+    "onlineBooking"
+   ],
+   "administrativeArea": [],
+   "exactMatch": false,
+   "firstName": "ROMAIN",
+   "gender": null,
+   "matchedVisitMotive": {
+    "agendaIds": [
+     124481
+    ],
+    "allowNewPatients": true,
+    "fee": null,
+    "insuranceSector": {
+     "split": false,
+     "type": null
+    },
+    "name": "Première consultation d'ostéopathie",
+    "visitMotiveId": 12502981
+   },
+   "minimumFee": null,
+   "onlineBooking": {
+    "agendaIds": [
+     124481
+    ],
+    "telehealth": false,
+    "bookableOrganizationSpecialities": []
+   },
+   "organizationStatus": null,
+   "paymentMeans": [
+    "cash",
+    "check",
+    "credit_card"
+   ],
+   "regulationSector": null,
+   "speciality": {
+    "name": "Ostéopathe",
+    "slug": "osteopathe"
+   },
+   "title": "",
+   "type": "INDIVIDUAL_PRACTITIONER"
+  },
+  {
+   "cloudinaryPublicId": "i4bhrqnme4bdogw9awln",
+   "id": "profile-307171;practice-46422;masseur-kinesitherapeute-osteopathe",
+   "languages": [
+    "gb",
+    "fr"
+   ],
+   "link": "/masseur-kinesitherapeute/paris/marianne-vilain?pid=practice-46422",
+   "location": {
+    "address": "20 Rue Villehardouin",
+    "city": "Paris",
+    "country": "fr",
+    "lat": 48.8588664,
+    "lng": 2.365185800000063,
+    "zipcode": "75003",
+    "distanceInMeters": 1204.55
+   },
+   "name": "Vilain",
+   "references": {
+    "id": 307171,
+    "type": "public_profile",
+    "practiceId": 46422
+   },
+   "services": [
+    "profile",
+    "onlineBooking"
+   ],
+   "administrativeArea": [],
+   "exactMatch": false,
+   "firstName": "marianne",
+   "gender": "female",
+   "matchedVisitMotive": {
+    "agendaIds": [
+     2216286
+    ],
+    "allowNewPatients": true,
+    "fee": null,
+    "insuranceSector": {
+     "split": false,
+     "type": null
+    },
+    "name": "Séance d'ostéopathie",
+    "visitMotiveId": 15027438
+   },
+   "minimumFee": null,
+   "onlineBooking": {
+    "agendaIds": [
+     2216286
+    ],
+    "telehealth": false,
+    "bookableOrganizationSpecialities": []
+   },
+   "organizationStatus": null,
+   "paymentMeans": [
+    "cash",
+    "check",
+    "credit_card",
+    "bank_transfer"
+   ],
+   "regulationSector": "contracted",
+   "speciality": {
+    "name": "Masseur-kinésithérapeute",
+    "slug": "masseur-kinesitherapeute"
+   },
+   "title": "",
+   "type": "INDIVIDUAL_PRACTITIONER"
+  },
+  {
+   "cloudinaryPublicId": "default_doctor_avatar_m",
+   "id": "profile-25855;practice-380603;masseur-kinesitherapeute-osteopathe",
+   "languages": [],
+   "link": "/osteopathe/paris12/vincent-vafiades?pid=practice-380603",
+   "location": {
+    "address": "7 Impasse Crozatier",
+    "city": "Paris",
+    "country": "fr",
+    "lat": 48.848232,
+    "lng": 2.3795871,
+    "zipcode": "75012",
+    "distanceInMeters": 1326.2
+   },
+   "name": "VAFIADES",
+   "references": {
+    "id": 25855,
+    "type": "public_profile",
+    "practiceId": 380603
+   },
+   "services": [
+    "profile",
+    "onlineBooking"
+   ],
+   "administrativeArea": [],
+   "exactMatch": false,
+   "firstName": "Vincent",
+   "gender": "male",
+   "matchedVisitMotive": {
+    "agendaIds": [
+     35439
+    ],
+    "allowNewPatients": true,
+    "fee": null,
+    "insuranceSector": {
+     "split": false,
+     "type": null
+    },
+    "name": "Première consultation d'ostéopathie",
+    "visitMotiveId": 226005
+   },
+   "minimumFee": null,
+   "onlineBooking": {
+    "agendaIds": [
+     35439
+    ],
+    "telehealth": false,
+    "bookableOrganizationSpecialities": []
+   },
+   "organizationStatus": null,
+   "paymentMeans": [
+    "cash",
+    "check",
+    "credit_card"
+   ],
+   "regulationSector": null,
+   "speciality": {
+    "name": "Ostéopathe",
+    "slug": "osteopathe"
+   },
+   "title": "",
+   "type": "INDIVIDUAL_PRACTITIONER"
+  },
+  {
+   "cloudinaryPublicId": "default_doctor_avatar_f",
+   "id": "profile-43050;practice-23697;masseur-kinesitherapeute-osteopathe",
+   "languages": [
+    "fr"
+   ],
+   "link": "/masseur-kinesitherapeute/paris/elisabeth-zier?pid=practice-23697",
+   "location": {
+    "address": "22 Rue de Picardie",
+    "city": "Paris",
+    "country": "fr",
+    "lat": 48.863854,
+    "lng": 2.36294599999997,
+    "zipcode": "75003",
+    "distanceInMeters": 1423.6
+   },
+   "name": "ZIER ",
+   "references": {
+    "id": 43050,
+    "type": "public_profile",
+    "practiceId": 23697
+   },
+   "services": [
+    "profile",
+    "onlineBooking"
+   ],
+   "administrativeArea": [],
+   "exactMatch": false,
+   "firstName": "Elisabeth",
+   "gender": "female",
+   "matchedVisitMotive": {
+    "agendaIds": [
+     60526
+    ],
+    "allowNewPatients": true,
+    "fee": null,
+    "insuranceSector": {
+     "split": false,
+     "type": null
+    },
+    "name": "Première consultation de kinésithérapie",
+    "visitMotiveId": 538393
+   },
+   "minimumFee": null,
+   "onlineBooking": {
+    "agendaIds": [
+     60526
+    ],
+    "telehealth": false,
+    "bookableOrganizationSpecialities": []
+   },
+   "organizationStatus": null,
+   "paymentMeans": [
+    "cash",
+    "check",
+    "credit_card"
+   ],
+   "regulationSector": "contracted",
+   "speciality": {
+    "name": "Masseur-kinésithérapeute",
+    "slug": "masseur-kinesitherapeute"
+   },
+   "title": "",
+   "type": "INDIVIDUAL_PRACTITIONER"
+  },
+  {
+   "cloudinaryPublicId": "jzkpelc4plqabeemuokx",
+   "id": "profile-124391;practice-77054;masseur-kinesitherapeute-osteopathe",
+   "languages": [
+    "fr"
+   ],
+   "link": "/osteopathe/paris/isabelle-colet-guillebon?pid=practice-77054",
+   "location": {
+    "address": "17 Rue Stendhal",
+    "city": "Paris",
+    "country": "fr",
+    "lat": 48.861453,
+    "lng": 2.400978900000041,
+    "zipcode": "75020",
+    "distanceInMeters": 1429.65
+   },
+   "name": "COLET GUILLEBON",
+   "references": {
+    "id": 124391,
+    "type": "public_profile",
+    "practiceId": 77054
+   },
+   "services": [
+    "profile",
+    "onlineBooking"
+   ],
+   "administrativeArea": [],
+   "exactMatch": false,
+   "firstName": "ISABELLE",
+   "gender": "female",
+   "matchedVisitMotive": {
+    "agendaIds": [
+     194536
+    ],
+    "allowNewPatients": true,
+    "fee": null,
+    "insuranceSector": {
+     "split": false,
+     "type": null
+    },
+    "name": "Première consultation d'ostéopathie",
+    "visitMotiveId": 16128344
+   },
+   "minimumFee": null,
+   "onlineBooking": {
+    "agendaIds": [
+     194536
+    ],
+    "telehealth": false,
+    "bookableOrganizationSpecialities": []
+   },
+   "organizationStatus": null,
+   "paymentMeans": [
+    "cash",
+    "check"
+   ],
+   "regulationSector": null,
+   "speciality": {
+    "name": "Ostéopathe",
+    "slug": "osteopathe"
+   },
+   "title": "",
+   "type": "INDIVIDUAL_PRACTITIONER"
+  },
+  {
+   "cloudinaryPublicId": "jwifjvxxlbwxdbpd2o9u",
+   "id": "profile-194437;practice-128930;masseur-kinesitherapeute-osteopathe",
+   "languages": [
+    "fr"
+   ],
+   "link": "/osteopathe/paris/claire-robquin?pid=practice-128930",
+   "location": {
+    "address": "66 Rue Saint-Antoine",
+    "city": "Paris",
+    "country": "fr",
+    "lat": 48.8545618,
+    "lng": 2.363402100000001,
+    "zipcode": "75004",
+    "distanceInMeters": 1462.78
+   },
+   "name": "ROBQUIN",
+   "references": {
+    "id": 194437,
+    "type": "public_profile",
+    "practiceId": 128930
+   },
+   "services": [
+    "profile",
+    "onlineBooking"
+   ],
+   "administrativeArea": [],
+   "exactMatch": false,
+   "firstName": "CLAIRE",
+   "gender": "female",
+   "matchedVisitMotive": {
+    "agendaIds": [
+     324977
+    ],
+    "allowNewPatients": true,
+    "fee": null,
+    "insuranceSector": {
+     "split": false,
+     "type": null
+    },
+    "name": "Première consultation d'ostéopathie",
+    "visitMotiveId": 2035561
+   },
+   "minimumFee": null,
+   "onlineBooking": {
+    "agendaIds": [
+     324977
+    ],
+    "telehealth": false,
+    "bookableOrganizationSpecialities": []
+   },
+   "organizationStatus": null,
+   "paymentMeans": [
+    "cash",
+    "check",
+    "credit_card"
+   ],
+   "regulationSector": null,
+   "speciality": {
+    "name": "Ostéopathe",
+    "slug": "osteopathe"
+   },
+   "title": "",
+   "type": "INDIVIDUAL_PRACTITIONER"
+  },
+  {
+   "cloudinaryPublicId": "dqvui7ppazqahm9z50ir",
+   "id": "profile-1572337;practice-200022;masseur-kinesitherapeute-osteopathe",
+   "languages": [
+    "fr"
+   ],
+   "link": "/masseur-kinesitherapeute/paris/guillaume-panzani-b1a2936b-c745-45ae-a4e8-54969d9b4e4a?pid=practice-200022",
+   "location": {
+    "address": "18 Rue Crozatier",
+    "city": "Paris",
+    "country": "fr",
+    "lat": 48.84631719999999,
+    "lng": 2.3825027,
+    "zipcode": "75012",
+    "distanceInMeters": 1532.95
+   },
+   "name": "PANZANI",
+   "references": {
+    "id": 1572337,
+    "type": "public_profile",
+    "practiceId": 200022
+   },
+   "services": [
+    "profile",
+    "onlineBooking"
+   ],
+   "administrativeArea": [],
+   "exactMatch": false,
+   "firstName": "GUILLAUME",
+   "gender": null,
+   "matchedVisitMotive": {
+    "agendaIds": [
+     2399981
+    ],
+    "allowNewPatients": true,
+    "fee": null,
+    "insuranceSector": {
+     "split": false,
+     "type": null
+    },
+    "name": "Première consultation ostéopathie - Adulte",
+    "visitMotiveId": 15196171
+   },
+   "minimumFee": null,
+   "onlineBooking": {
+    "agendaIds": [
+     2399981
+    ],
+    "telehealth": false,
+    "bookableOrganizationSpecialities": []
+   },
+   "organizationStatus": null,
+   "paymentMeans": [
+    "cash",
+    "check",
+    "credit_card",
+    "bank_transfer"
+   ],
+   "regulationSector": "contracted",
+   "speciality": {
+    "name": "Masseur-kinésithérapeute",
+    "slug": "masseur-kinesitherapeute"
+   },
+   "title": null,
+   "type": "INDIVIDUAL_PRACTITIONER"
+  }
+ ],
+ "searchedLocation": {
+  "lat": 48.86008895,
+  "lng": 2.38154615000002
+ }
+}

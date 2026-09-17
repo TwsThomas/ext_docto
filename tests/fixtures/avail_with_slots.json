@@ -1,0 +1,30 @@
+{
+ "availabilities": [
+  {
+   "date": "2026-09-17",
+   "slots": [
+    "2026-09-17T15:00:00.000+02:00"
+   ],
+   "substitution": null,
+   "appointment_request_slots": []
+  },
+  {
+   "date": "2026-09-18",
+   "slots": [
+    "2026-09-18T11:00:00.000+02:00"
+   ],
+   "substitution": null,
+   "appointment_request_slots": []
+  },
+  {
+   "date": "2026-09-19",
+   "slots": [],
+   "substitution": null,
+   "appointment_request_slots": []
+  }
+ ],
+ "total": 2,
+ "reason": null,
+ "next_slot": null,
+ "draft": null
+}

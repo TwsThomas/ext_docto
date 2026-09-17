@@ -1,0 +1,62 @@
+{
+ "cloudinaryPublicId": "qau5j9d6qi7scz2c2i00",
+ "id": "profile-141319;practice-371486;masseur-kinesitherapeute-osteopathe",
+ "languages": [
+  "gb",
+  "fr"
+ ],
+ "link": "/masseur-kinesitherapeute/paris/maxime-de-labeau?pid=practice-371486",
+ "location": {
+  "address": "24 Rue Oberkampf",
+  "city": "Paris",
+  "country": "fr",
+  "lat": 48.8635098,
+  "lng": 2.3696782,
+  "zipcode": "75011",
+  "distanceInMeters": null
+ },
+ "name": "DE LABEAU",
+ "references": {
+  "id": 141319,
+  "type": "public_profile",
+  "practiceId": 371486
+ },
+ "services": [
+  "profile",
+  "onlineBooking"
+ ],
+ "administrativeArea": [],
+ "exactMatch": true,
+ "firstName": "Maxime",
+ "gender": null,
+ "matchedVisitMotive": {
+  "agendaIds": [
+   224215
+  ],
+  "allowNewPatients": true,
+  "fee": null,
+  "insuranceSector": {
+   "split": false,
+   "type": null
+  },
+  "name": "Première séance de kinésithérapie",
+  "visitMotiveId": 1428420
+ },
+ "minimumFee": null,
+ "onlineBooking": {
+  "agendaIds": [
+   224215
+  ],
+  "telehealth": false,
+  "bookableOrganizationSpecialities": []
+ },
+ "organizationStatus": null,
+ "paymentMeans": [],
+ "regulationSector": "contracted",
+ "speciality": {
+  "name": "Masseur-kinésithérapeute",
+  "slug": "masseur-kinesitherapeute"
+ },
+ "title": null,
+ "type": "INDIVIDUAL_PRACTITIONER"
+}

@@ -10,116 +10,515 @@
   let selectedCp = new Set();
   let selectedProf = new Set();
 
-  // ── Scraping ──────────────────────────────────────────────────────────
+  // ── Pure data layer ───────────────────────────────────────────────────
+  //
+  // Everything the scraper knows about Doctolib's JSON APIs: no DOM, no
+  // `chrome.*`, no network - just transforms, so it is unit-tested against
+  // fixtures recorded from a real browsing session (see tests/).
+  //
+  // It deliberately lives in this file rather than in a second content script.
+  // Two files would depend on Chrome injecting both from an up-to-date
+  // manifest, and a stale manifest leaves the shared global silently undefined
+  // ("DoctolibApi is not defined") with nothing else in the console to explain
+  // it. A single self-contained file cannot fail that way.
+  //
+  // The search page renders only 20 doctors and hydrates their appointment
+  // dates asynchronously, so the DOM is both incomplete and racy. The page's
+  // own APIs are not:
+  //
+  //   POST /patient-health-search/api/v1/hcp/search?page=N
+  //        -> { total, healthcareProviders: [...] }  (20 per page, all fields)
+  //   GET  /search/availabilities.json?practice_ids=..&agenda_ids=..&visit_motive_id=..
+  //        -> { availabilities: [{ date, slots: [iso] }], next_slot, reason }
+  //
+  // The hcp/search body needs the searched `place` (with a gpsPoint); the page
+  // publishes it as `window.place` in an inline script, which an isolated
+  // content script can read through the DOM even though it cannot read the global.
 
-  function scrapeDoctors() {
-    const cards = document.querySelectorAll(".dl-card");
-    const doctors = [];
+  const DoctolibApi = (function () {
+    const ORIGIN = "https://www.doctolib.fr";
+    const SEARCH_PATH = "/patient-health-search/api/v1/hcp/search";
+    const AVAIL_PATH = "/search/availabilities.json";
+    const PAGE_SIZE = 20;
 
-    cards.forEach((card) => {
-      const h2 = card.querySelector("h2.dl-text-primary-110");
-      if (!h2) return;
+    const DEFAULT_MAX_PAGES = 5;
+    const MAX_MAX_PAGES = 25;
 
-      const linkEl = h2.closest("a");
-      const nom = h2.textContent.trim();
-      const href = linkEl ? linkEl.getAttribute("href") : "";
+    const WEEKDAYS = [
+      "dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi",
+    ];
+    const MONTHS = [
+      "janvier", "février", "mars", "avril", "mai", "juin",
+      "juillet", "août", "septembre", "octobre", "novembre", "décembre",
+    ];
 
-      const profP = h2.closest(".flex.flex-col")?.querySelector("p");
-      const profession = profP ? profP.textContent.trim() : "";
+    // ── Page state ──
 
-      const locIcon = card.querySelector(
-        '[data-icon-name="regular/location-dot"]'
-      );
-      const addrContainer = locIcon
-        ?.closest(".gap-8")
-        ?.querySelector(".flex.flex-wrap.gap-x-4");
-      const addrPs = addrContainer
-        ? addrContainer.querySelectorAll("p")
-        : [];
-      const addrParts = Array.from(addrPs).map((p) => p.textContent.trim());
+    /**
+     * Read the object literal assigned to `window.<name>` out of raw HTML.
+     * Scans with brace/quote awareness so nested objects (viewport, gpsPoint) survive.
+     */
+    function extractAssignedObject(text, name) {
+      const re = new RegExp("window\\." + name + "\\s*=\\s*");
+      const m = re.exec(text);
+      if (!m) return null;
 
-      let adresse = "";
-      let codePostal = "";
-      addrParts.forEach((part) => {
-        const m = part.match(/^(\d{5})\s+/);
-        if (m) {
-          codePostal = m[1];
-        } else {
-          adresse = adresse ? adresse + ", " + part : part;
+      const start = m.index + m[0].length;
+      if (text.charAt(start) !== "{") return null;
+
+      let depth = 0;
+      let inString = false;
+      let quote = "";
+      let escaped = false;
+
+      for (let i = start; i < text.length; i++) {
+        const c = text.charAt(i);
+
+        if (inString) {
+          if (escaped) escaped = false;
+          else if (c === "\\") escaped = true;
+          else if (c === quote) inString = false;
+          continue;
         }
-      });
+        if (c === '"' || c === "'") {
+          inString = true;
+          quote = c;
+          continue;
+        }
+        if (c === "{") {
+          depth++;
+        } else if (c === "}") {
+          depth--;
+          if (depth === 0) {
+            try {
+              return JSON.parse(text.slice(start, i + 1));
+            } catch (e) {
+              return null;
+            }
+          }
+        }
+      }
+      return null;
+    }
 
-      const euroIcon = card.querySelector(
-        '[data-icon-name="regular/euro-sign"]'
+    /** Pull the search context (place + keyword) the page embedded in its HTML. */
+    function extractPageState(html) {
+      if (typeof html !== "string" || html.indexOf("window.place") === -1) return null;
+      const place = extractAssignedObject(html, "place");
+      const keyword = extractAssignedObject(html, "keyword");
+      if (!place || !keyword) return null;
+      return { place: place, keyword: keyword };
+    }
+
+    // ── Request building ──
+
+    function buildSearchUrl(page) {
+      return ORIGIN + SEARCH_PATH + "?page=" + encodeURIComponent(page);
+    }
+
+    function buildSearchBody(state) {
+      return {
+        keyword: state.keyword.slug,
+        location: { place: state.place },
+        filters: {},
+      };
+    }
+
+    /**
+     * Availability lookup. Every id is mandatory, and agenda_ids must be sent as a
+     * real array. Measured against the live API:
+     *
+     *   agenda_ids=1,2,3        -> HTTP 400 "agenda_ids: must be an array"
+     *   agenda_ids=1&agenda_ids=2 -> HTTP 200 but only agenda 1 is read, and the
+     *                              answer is a bogus "Aucune disponibilité en ligne"
+     *   agenda_ids[]=1&agenda_ids[]=2 -> correct
+     *
+     * Specialists with a single agenda (most kinés) hide the difference, which is
+     * why the comma form looked fine until a 30-agenda imaging centre hit it.
+     * Dropping agendas never fails loudly: it silently reports "no availability".
+     */
+    function buildAvailabilitiesUrl(opts) {
+      const parts = [
+        "telehealth=false",
+        "limit=3",
+        "start_date_time=" + encodeURIComponent(opts.startDateTime),
+      ];
+      if (opts.visitMotiveId != null) {
+        parts.push("visit_motive_id=" + encodeURIComponent(opts.visitMotiveId));
+      }
+      (opts.agendaIds || []).forEach((id) => {
+        parts.push("agenda_ids%5B%5D=" + encodeURIComponent(id));
+      });
+      parts.push("practice_ids=" + encodeURIComponent(opts.practiceId));
+      return ORIGIN + AVAIL_PATH + "?" + parts.join("&");
+    }
+
+    // ── Formatting ──
+
+    /** "2026-09-17T15:00:00.000+02:00" -> "jeudi 17 septembre 2026 15:00" */
+    function formatSlot(iso) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(String(iso));
+      if (!m) return null;
+      const year = Number(m[1]);
+      const month = Number(m[2]);
+      const day = Number(m[3]);
+      const hh = m[4];
+      const mm = m[5];
+      if (month < 1 || month > 12) return null;
+      const weekday = WEEKDAYS[new Date(Date.UTC(year, month - 1, day)).getUTCDay()];
+      return (
+        weekday + " " + day + " " + MONTHS[month - 1] + " " + year + " " + hh + ":" + mm
       );
-      const secteurContainer = euroIcon
-        ?.closest(".gap-8")
-        ?.querySelector(".flex.flex-wrap.gap-x-4");
-      const secteurPs = secteurContainer
-        ? secteurContainer.querySelectorAll("p")
-        : [];
-      const secteur =
-        Array.from(secteurPs)
-          .map((p) => p.textContent.trim())
-          .join(" ") || "";
+    }
 
-      const prochainRdv = parseNextRdv(card);
+    function pad2(n) {
+      return String(Math.abs(n)).padStart(2, "0");
+    }
 
-      doctors.push({
-        nom,
-        href: href ? "https://www.doctolib.fr" + href : "",
-        profession,
-        adresse,
-        codePostal,
-        secteur,
-        prochainRdv,
-        scrapedDate: new Date().toISOString().slice(0, 10),
+    /**
+     * "2026-09-17T10:02:07+02:00" - the local-time form `start_date_time` expects.
+     * Built by hand rather than via toISOString(), which would emit UTC and shift
+     * the "from now on" cutoff by the timezone offset.
+     */
+    function localIsoDateTime(date) {
+      const offsetMinutes = -date.getTimezoneOffset();
+      const sign = offsetMinutes >= 0 ? "+" : "-";
+      return (
+        date.getFullYear() + "-" + pad2(date.getMonth() + 1) + "-" + pad2(date.getDate()) +
+        "T" + pad2(date.getHours()) + ":" + pad2(date.getMinutes()) + ":" + pad2(date.getSeconds()) +
+        sign + pad2(Math.floor(Math.abs(offsetMinutes) / 60)) + ":" + pad2(Math.abs(offsetMinutes) % 60)
+      );
+    }
+
+    /**
+     * Turn an availabilities.json payload into the panel's `prochainRdv` string.
+     * Never throws: anything unusable degrades to "null" (= unknown).
+     */
+    function nextRdvFromAvailability(json) {
+      if (!json || typeof json !== "object") return "null";
+
+      let best = null;
+      const availabilities = Array.isArray(json.availabilities) ? json.availabilities : [];
+      for (let i = 0; i < availabilities.length; i++) {
+        const slots = availabilities[i] && availabilities[i].slots;
+        if (!Array.isArray(slots)) continue;
+        for (let j = 0; j < slots.length; j++) {
+          if (best === null || String(slots[j]) < String(best)) best = slots[j];
+        }
+      }
+      if (best !== null) {
+        const formatted = formatSlot(best);
+        return formatted === null ? "null" : formatted;
+      }
+
+      if (json.next_slot) {
+        const next = formatSlot(json.next_slot);
+        if (next !== null) {
+          // Keep the leading day word, drop the time: "à partir du vendredi 16 octobre 2026"
+          return "à partir du " + next.replace(/\s+\d{2}:\d{2}$/, "");
+        }
+      }
+
+      if (json.total === 0 || json.reason) return "∞";
+      return "null";
+    }
+
+    // ── Provider -> doctor ──
+
+    function civility(gender) {
+      if (gender === "male") return "M.";
+      if (gender === "female") return "Mme";
+      return "";
+    }
+
+    function secteurLabel(regulationSector) {
+      if (regulationSector === "contracted") return "Conventionné";
+      if (regulationSector === "non_contracted") return "Secteur 3 (non-conventionné)";
+      return "";
+    }
+
+    function providerToDoctor(provider, scrapedDate) {
+      const location = provider.location || {};
+      const speciality = provider.speciality || {};
+      const references = provider.references || {};
+      const motive = provider.matchedVisitMotive || {};
+      const booking = provider.onlineBooking || {};
+
+      const nom = [civility(provider.gender), provider.firstName, provider.name]
+        .filter(Boolean)
+        .join(" ")
+        .trim();
+
+      return {
+        nom: nom,
+        href: provider.link ? ORIGIN + provider.link : "",
+        profession: speciality.name || "",
+        adresse: location.address || "",
+        codePostal: location.zipcode || "",
+        secteur: secteurLabel(provider.regulationSector),
+        prochainRdv: "null",
+        scrapedDate: scrapedDate,
+        // ids needed to ask for the appointment dates
+        practiceId: references.practiceId != null ? references.practiceId : null,
+        visitMotiveId: motive.visitMotiveId != null ? motive.visitMotiveId : null,
+        agendaIds: Array.isArray(booking.agendaIds) ? booking.agendaIds.slice() : [],
+      };
+    }
+
+    // ── Misc ──
+
+    function sanitizeMaxPages(value) {
+      const n = typeof value === "string" ? parseInt(value, 10) : value;
+      // Only a genuinely absent value falls back to the default; a number the user
+      // did provide gets clamped, so 0 means "1 page" rather than "surprise me".
+      if (typeof n !== "number" || !isFinite(n)) return DEFAULT_MAX_PAGES;
+      return Math.max(1, Math.min(MAX_MAX_PAGES, Math.floor(n)));
+    }
+
+    /** Same contract as before: a fresh scrape replaces a doctor but keeps its tarifs. */
+    function mergeDoctors(existing, fresh) {
+      const map = new Map();
+      (existing || []).forEach((d) => map.set(d.href, d));
+      (fresh || []).forEach((d) => {
+        const prev = map.get(d.href);
+        if (prev) {
+          if (prev.tarifMin != null && d.tarifMin == null) d.tarifMin = prev.tarifMin;
+          if (prev.tarifMax != null && d.tarifMax == null) d.tarifMax = prev.tarifMax;
+        }
+        map.set(d.href, d);
       });
-    });
+      return Array.from(map.values());
+    }
 
+    return {
+      ORIGIN: ORIGIN,
+      PAGE_SIZE: PAGE_SIZE,
+      DEFAULT_MAX_PAGES: DEFAULT_MAX_PAGES,
+      MAX_MAX_PAGES: MAX_MAX_PAGES,
+
+      extractPageState: extractPageState,
+      buildSearchUrl: buildSearchUrl,
+      buildSearchBody: buildSearchBody,
+      buildAvailabilitiesUrl: buildAvailabilitiesUrl,
+      nextRdvFromAvailability: nextRdvFromAvailability,
+      formatSlot: formatSlot,
+      localIsoDateTime: localIsoDateTime,
+      civility: civility,
+      secteurLabel: secteurLabel,
+      providerToDoctor: providerToDoctor,
+      sanitizeMaxPages: sanitizeMaxPages,
+      mergeDoctors: mergeDoctors,
+    };
+  })();
+
+  function logScrapeStatus(topic, ok, details) {
+    const level = ok ? "log" : "warn";
+    const prefix = ok ? "[OK]" : "[FAIL]";
+    console[level](
+      `[DoctolibScraper] ${prefix} ${topic}${details ? " - " + details : ""}`
+    );
+  }
+
+  // Verbose tracing meant to be read while iterating on the extension.
+  // Flip to false to quieten the console once things behave.
+  const DEBUG_VERBOSE = true;
+
+  function logDebug(...args) {
+    if (DEBUG_VERBOSE) console.log("[DoctolibScraper][debug]", ...args);
+  }
+
+  // ── Collection via Doctolib's own JSON APIs ───────────────────────────
+  //
+  // The search page only ever renders 20 cards and hydrates their appointment
+  // dates asynchronously, so scraping the DOM is both incomplete (20 of up to
+  // several hundred results) and racy (dates land after the scroll stops).
+  // These are the endpoints the page itself calls; the pure request/response
+  // transforms live in the DoctolibApi block above.
+
+  const AVAIL_CONCURRENCY = 4;
+  const AVAIL_PAUSE_MS = 120;
+
+  // The page publishes `window.place` in an inline script. Content scripts run
+  // in an isolated world and cannot read that global, but they can read the
+  // script's text through the DOM.
+  function readPageStateHtml() {
+    const scripts = document.querySelectorAll("script:not([src])");
+    for (const s of scripts) {
+      const text = s.textContent || "";
+      if (text.includes("window.place")) return text;
+    }
+    return "";
+  }
+
+  async function fetchJson(url, options) {
+    logDebug("->", (options && options.method) || "GET", url);
+    const res = await fetch(
+      url,
+      Object.assign({ credentials: "same-origin" }, options)
+    );
+    if (!res.ok) {
+      // The response body carries the reason ("agenda_ids: must be an array");
+      // dropping it is what made a 400 look like an unexplained failure.
+      const body = await res.text().catch(() => "");
+      throw new Error(
+        `HTTP ${res.status} ${url}${body ? " -> " + body.slice(0, 200) : ""}`
+      );
+    }
+    logDebug("<-", res.status, url.slice(0, 120));
+    return res.json();
+  }
+
+  // Walk the search API for up to `maxPages` pages (20 doctors each).
+  async function fetchProviders(maxPages, onProgress) {
+    const stateHtml = readPageStateHtml();
+    const state = DoctolibApi.extractPageState(stateHtml);
+    if (!state) {
+      logScrapeStatus(
+        "Search API page state",
+        false,
+        stateHtml
+          ? "script inline trouvé mais window.place/window.keyword illisible"
+          : "aucun script inline contenant window.place (page de recherche ?)"
+      );
+      logDebug("URL de la page:", window.location.href);
+      logDebug("scripts inline examinés:", document.querySelectorAll("script:not([src])").length);
+      return null;
+    }
+    logDebug(
+      "état de page: keyword =",
+      state.keyword.slug,
+      "| place =",
+      state.place.slug,
+      "| gps =",
+      JSON.stringify(state.place.gpsPoint)
+    );
+
+    const body = JSON.stringify(DoctolibApi.buildSearchBody(state));
+    const scrapedDate = new Date().toISOString().slice(0, 10);
+    const doctors = [];
+    let total = null;
+
+    for (let page = 0; page < maxPages; page++) {
+      const payload = await fetchJson(DoctolibApi.buildSearchUrl(page), {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          accept: "application/json",
+        },
+        body,
+      });
+
+      total = payload.total;
+      const providers = payload.healthcareProviders || [];
+      providers.forEach((p) =>
+        doctors.push(DoctolibApi.providerToDoctor(p, scrapedDate))
+      );
+      logDebug(
+        `page ${page}: ${providers.length} résultat(s), total=${total}, cumul=${doctors.length}`
+      );
+      if (onProgress) onProgress(doctors.length, total);
+
+      if (providers.length === 0) {
+        logDebug(`page ${page} vide, arrêt`);
+        break;
+      }
+      if (total != null && doctors.length >= total) {
+        logDebug("tous les résultats sont récupérés, arrêt");
+        break;
+      }
+    }
+
+    logScrapeStatus(
+      "Search API",
+      true,
+      `${doctors.length}/${total} médecin(s) sur ${maxPages} page(s)`
+    );
     return doctors;
   }
 
-  function parseNextRdv(card) {
-    const container = card.querySelector(
-      '[data-test-id="availabilities-container"]'
+  // Ask availabilities.json for each doctor's next slot, with bounded concurrency.
+  async function fillAvailabilities(doctors, onProgress) {
+    const startDateTime = DoctolibApi.localIsoDateTime(new Date());
+    let cursor = 0;
+    let done = 0;
+    let failures = 0;
+
+    logDebug(
+      `recherche des disponibilités pour ${doctors.length} médecin(s), à partir de ${startDateTime}`
     );
-    if (!container) return "null";
 
-    const containerText = container.textContent || "";
-    if (
-      containerText.includes("Aucune disponibilité en ligne") ||
-      containerText.includes("patients déjà suivis")
-    ) {
-      return "∞";
-    }
+    async function worker() {
+      while (cursor < doctors.length) {
+        const doctor = doctors[cursor++];
 
-    const strongEl = container.querySelector("strong");
-    if (strongEl) return strongEl.textContent.trim();
+        if (doctor.practiceId == null) {
+          logDebug(`dispo ${doctor.nom}: pas de practiceId, ignoré`);
+          doctor.prochainRdv = "null";
+        } else {
+          try {
+            const payload = await fetchJson(
+              DoctolibApi.buildAvailabilitiesUrl({
+                practiceId: doctor.practiceId,
+                agendaIds: doctor.agendaIds,
+                visitMotiveId: doctor.visitMotiveId,
+                startDateTime,
+              })
+            );
+            doctor.prochainRdv = DoctolibApi.nextRdvFromAvailability(payload);
+            logDebug(
+              `dispo ${doctor.nom}: motive=${doctor.visitMotiveId} ` +
+                `${doctor.agendaIds.length} agenda(s) -> ${doctor.prochainRdv}`
+            );
+          } catch (err) {
+            failures++;
+            logScrapeStatus(
+              `Dispo ${doctor.nom} (motive=${doctor.visitMotiveId}, ` +
+                `${doctor.agendaIds.length} agenda(s))`,
+              false,
+              String(err)
+            );
+            doctor.prochainRdv = "null";
+          }
+        }
 
-    const slotBtn = container.querySelector(
-      '[data-test-id="slot-button"]'
-    );
-    if (slotBtn) {
-      const slotTime = slotBtn.textContent.trim();
-      const slotId = slotBtn.getAttribute("id") || "";
-      const parts = slotId.split("-");
-      const colIdx = parts[1];
-      const practiceId = parts[3];
-      const dateHeader = container.querySelector(
-        `#date-${colIdx}-${practiceId}`
-      );
-      if (dateHeader) {
-        const spans = dateHeader.querySelectorAll("span");
-        const dateParts = Array.from(spans).map((s) =>
-          s.textContent.trim()
-        );
-        return dateParts.join(" ") + " " + slotTime;
+        done++;
+        if (onProgress) onProgress(done, doctors.length);
+        if (AVAIL_PAUSE_MS) await sleep(AVAIL_PAUSE_MS);
       }
-      return slotTime;
     }
 
-    return "null";
+    const workers = Math.min(AVAIL_CONCURRENCY, Math.max(1, doctors.length));
+    await Promise.all(Array.from({ length: workers }, worker));
+
+    const dated = doctors.filter(
+      (d) => d.prochainRdv !== "null" && d.prochainRdv !== "∞"
+    ).length;
+    const none = doctors.filter((d) => d.prochainRdv === "∞").length;
+    logScrapeStatus(
+      "Disponibilités",
+      failures === 0,
+      `${dated} avec date, ${none} sans dispo, ${failures} échec(s)`
+    );
+  }
+
+  // Full flow: list the doctors, then their dates, then persist.
+  // onProgress(phase, done, total) with phase in {"list", "avail"}.
+  async function collectDoctors(maxPages, onProgress) {
+    const report = (phase) => (done, total) => {
+      if (onProgress) onProgress(phase, done, total);
+    };
+
+    const fresh = await fetchProviders(maxPages, report("list"));
+    if (!fresh) return false;
+
+    await fillAvailabilities(fresh, report("avail"));
+
+    const existing = await loadDoctors();
+    allDoctors = DoctolibApi.mergeDoctors(existing, fresh);
+    await saveDoctors(allDoctors);
+    populateFilters();
+    renderTable(sortDoctors(getFilteredDoctors()));
+    return true;
   }
 
   // ── Date sorting ──────────────────────────────────────────────────────
@@ -157,22 +556,6 @@
     }
 
     return Infinity;
-  }
-
-  function sortDoctorsByRdv(doctors) {
-    return doctors.slice().sort((a, b) => {
-      const ta = rdvToTimestamp(a.prochainRdv);
-      const tb = rdvToTimestamp(b.prochainRdv);
-      if (ta === tb) return 0;
-      if (Number.isFinite(ta) && !Number.isFinite(tb)) return -1;
-      if (!Number.isFinite(ta) && Number.isFinite(tb)) return 1;
-      if (!Number.isFinite(ta) && !Number.isFinite(tb)) {
-        if (a.prochainRdv === "∞" && b.prochainRdv === "null") return -1;
-        if (a.prochainRdv === "null" && b.prochainRdv === "∞") return 1;
-        return 0;
-      }
-      return ta - tb;
-    });
   }
 
   // Proximity to Paris 75011: 11 first, then 12, 10, 3, 4, 20, then other arrondissements
@@ -243,6 +626,7 @@
   // ── Chrome Storage ────────────────────────────────────────────────────
 
   function saveDoctors(doctors) {
+    logDebug(`storage: écriture de ${doctors.length} médecin(s)`);
     return chrome.storage.local.set({ [STORAGE_KEY]: doctors });
   }
 
@@ -251,7 +635,14 @@
       chrome.storage.local.get([STORAGE_KEY], (result) => {
         const raw = result[STORAGE_KEY] || [];
         const today = new Date().toISOString().slice(0, 10);
-        resolve(raw.filter((d) => d.scrapedDate === today));
+        const kept = raw.filter((d) => d.scrapedDate === today);
+        // Doctors scraped on an earlier day are dropped here. If the panel looks
+        // empty while storage is not, this is why.
+        logDebug(
+          `storage: ${kept.length} médecin(s) du jour sur ${raw.length} stocké(s)` +
+            (raw.length !== kept.length ? " (les autres datent d'un jour précédent)" : "")
+        );
+        resolve(kept);
       });
     });
   }
@@ -266,20 +657,6 @@
         resolve(result[RATINGS_KEY] || {});
       });
     });
-  }
-
-  function mergeDoctors(existing, fresh) {
-    const map = new Map();
-    existing.forEach((d) => map.set(d.href, d));
-    fresh.forEach((d) => {
-      const prev = map.get(d.href);
-      if (prev) {
-        if (prev.tarifMin != null && d.tarifMin == null) d.tarifMin = prev.tarifMin;
-        if (prev.tarifMax != null && d.tarifMax == null) d.tarifMax = prev.tarifMax;
-      }
-      map.set(d.href, d);
-    });
-    return Array.from(map.values());
   }
 
   // ── Toast ──────────────────────────────────────────────────────────────
@@ -327,25 +704,38 @@
 
   // ── Tarif scraping (individual doctor page) ───────────────────────────
 
-  function scrapeTarifs() {
-    const feeTags = document.querySelectorAll(".dl-profile-fee-tag");
-    if (feeTags.length === 0) return null;
+  // The profile page exposes stable `data-test` hooks for its fee rows. The old
+  // `.dl-profile-fee-tag` class no longer exists anywhere on the page.
+  const FEE_PRICE_SELECTOR = '[data-test="profiles-details-fees-price"]';
+  const FEE_NAME_SELECTOR = '[data-test="profiles-details-fees-name"]';
 
+  function scrapeTarifs() {
+    const priceRows = document.querySelectorAll(FEE_PRICE_SELECTOR);
+    if (priceRows.length === 0) {
+      logScrapeStatus("Tarifs", false, `aucun "${FEE_PRICE_SELECTOR}" sur cette page`);
+      return null;
+    }
+
+    const nameRows = document.querySelectorAll(FEE_NAME_SELECTOR);
     const prices = [];
-    feeTags.forEach((tag) => {
-      const matches = tag.textContent.match(/[\d]+[.,]?\d*/g);
-      if (matches) {
-        matches.forEach((m) => {
-          prices.push(parseFloat(m.replace(",", ".")));
-        });
-      }
+
+    priceRows.forEach((row, idx) => {
+      const label = nameRows[idx] ? nameRows[idx].textContent.trim() : `ligne ${idx + 1}`;
+      const text = row.textContent.trim();
+      const found = text.match(/\d+[.,]?\d*/g) || [];
+      found.forEach((m) => prices.push(parseFloat(m.replace(",", "."))));
+      logDebug(`tarif ligne ${idx + 1}: "${label}" = "${text}" -> [${found.join(", ")}]`);
     });
 
-    if (prices.length === 0) return null;
-    return {
-      min: Math.min(...prices),
-      max: Math.max(...prices),
-    };
+    if (prices.length === 0) {
+      logScrapeStatus("Tarifs", false, `${priceRows.length} ligne(s) mais aucun nombre extrait`);
+      return null;
+    }
+
+    const min = Math.min(...prices);
+    const max = Math.max(...prices);
+    logScrapeStatus("Tarifs", true, `${priceRows.length} ligne(s) -> ${min}-${max} EUR`);
+    return { min, max };
   }
 
   function currentPathMatchesHref(href) {
@@ -359,8 +749,12 @@
   }
 
   async function tryScrapeTarifs() {
+    logDebug("page profil détectée:", window.location.pathname);
     const tarifs = scrapeTarifs();
-    if (!tarifs) return;
+    if (!tarifs) {
+      logScrapeStatus("Tarifs scrape", false, "aucun tarif extrait de cette page");
+      return;
+    }
 
     const doctors = await loadDoctors();
     let matched = false;
@@ -370,51 +764,24 @@
         d.tarifMin = tarifs.min;
         d.tarifMax = tarifs.max;
         matched = true;
+        logDebug(`tarif rattaché à "${d.nom}" (${d.href})`);
       }
     });
 
     if (matched) {
       await saveDoctors(doctors);
+      logScrapeStatus("Tarifs", true, `${tarifs.min}-${tarifs.max} EUR enregistrés`);
       showToast(
         "Tarifs trouvés : " + tarifs.min + " € – " + tarifs.max + " €"
       );
+    } else {
+      // Most often: the doctor was never collected, so there is nothing to attach to.
+      logScrapeStatus(
+        "Tarifs",
+        false,
+        `aucun des ${doctors.length} médecin(s) en storage ne correspond à ${window.location.pathname}`
+      );
     }
-  }
-
-  // ── Auto-scroll ───────────────────────────────────────────────────────
-
-  async function runMaxiScrollPageFlow() {
-    await autoScroll();
-    const fresh = scrapeDoctors();
-    const existing = await loadDoctors();
-    const merged = mergeDoctors(existing, fresh);
-    await saveDoctors(merged);
-    chrome.runtime.sendMessage({ action: "maxiScrollTabDone" });
-  }
-
-  async function autoScroll() {
-    const btn = document.getElementById("dtlb-scroll");
-    if (btn) btn.disabled = true;
-
-    const distance = 600;
-    const delay = 400;
-    let lastHeight = document.body.scrollHeight;
-    let unchanged = 0;
-
-    while (unchanged < 5) {
-      window.scrollBy(0, distance);
-      await sleep(delay);
-      const newHeight = document.body.scrollHeight;
-      if (newHeight === lastHeight) {
-        unchanged++;
-      } else {
-        unchanged = 0;
-        lastHeight = newHeight;
-      }
-    }
-
-    window.scrollTo(0, 0);
-    if (btn) btn.disabled = false;
   }
 
   function sleep(ms) {
@@ -428,6 +795,51 @@
   let ratingsCache = {};
   let sortColumn = "prochainRdv";
   let sortDir = 1;
+  let collectionRunning = false;
+
+  const MAX_PAGES_KEY = "doctolib_max_pages";
+
+  function loadMaxPages() {
+    return new Promise((resolve) => {
+      chrome.storage.local.get([MAX_PAGES_KEY], (result) => {
+        resolve(DoctolibApi.sanitizeMaxPages(result[MAX_PAGES_KEY]));
+      });
+    });
+  }
+
+  function setCollectionBusy(busy) {
+    ["dtlb-scroll", "dtlb-maxiscroll"].forEach((id) => {
+      const btn = document.getElementById(id);
+      if (btn) btn.disabled = busy;
+    });
+  }
+
+  function setCountText(text) {
+    const el = document.getElementById("dtlb-count");
+    if (el) el.textContent = text;
+  }
+
+  function showProgress(phase, done, total) {
+    const label = phase === "list" ? "Liste" : "Disponibilités";
+    setCountText(`${label}… ${done}${total ? " / " + total : ""}`);
+  }
+
+  async function runCollection(maxPages) {
+    if (collectionRunning) return;
+    collectionRunning = true;
+    setCollectionBusy(true);
+    try {
+      const pages = maxPages != null ? maxPages : await loadMaxPages();
+      await collectDoctors(pages, showProgress);
+    } catch (err) {
+      logScrapeStatus("Collecte", false, String(err));
+      showToast("Erreur de collecte : " + err.message);
+    } finally {
+      collectionRunning = false;
+      setCollectionBusy(false);
+      setCountText(getFilteredDoctors().length + " médecin(s)");
+    }
+  }
 
   function createPanel() {
     if (panelEl) panelEl.remove();
@@ -442,7 +854,7 @@
           <div id="dtlb-buttons">
             <div class="dtlb-actions-wrap">
               <div class="dtlb-split-group">
-                <button type="button" id="dtlb-scroll" class="dtlb-main-btn" title="Scroller la page et mettre à jour les données">
+                <button type="button" id="dtlb-scroll" class="dtlb-main-btn" title="Récupérer les médecins de cette page et leurs dates de rendez-vous">
                   <svg class="dtlb-icon-eye" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3.25"/></svg>
                 </button>
                 <button type="button" id="dtlb-menu-toggle" title="Autres actions" aria-expanded="false" aria-haspopup="true" aria-controls="dtlb-dropdown">
@@ -450,7 +862,7 @@
                 </button>
               </div>
               <div id="dtlb-dropdown" role="menu">
-                <button type="button" id="dtlb-maxiscroll" role="menuitem" title="Clic : 5 pages. Clic droit : 10 pages. Scroll + scrape puis fermer.">
+                <button type="button" id="dtlb-maxiscroll" role="menuitem" title="Clic : récupérer autant de pages que le réglage. Clic droit : tout récupérer.">
                   <svg class="dtlb-icon-five-eyes" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="translate(0.35,1.15)"><path d="M0 3.2s0.9-2.25 2.75-2.25 2.75 2.25 2.75 2.25-0.9 2.25-2.75 2.25-2.75-2.25-2.75-2.25z"/><circle cx="2.75" cy="3.2" r="0.82" fill="currentColor" stroke="none"/></g><g transform="translate(14.15,1.15)"><path d="M0 3.2s0.9-2.25 2.75-2.25 2.75 2.25 2.75 2.25-0.9 2.25-2.75 2.25-2.75-2.25-2.75-2.25z"/><circle cx="2.75" cy="3.2" r="0.82" fill="currentColor" stroke="none"/></g><g transform="translate(7.25,7.75)"><path d="M0 3.2s0.9-2.25 2.75-2.25 2.75 2.25 2.75 2.25-0.9 2.25-2.75 2.25-2.75-2.25-2.75-2.25z"/><circle cx="2.75" cy="3.2" r="0.82" fill="currentColor" stroke="none"/></g><g transform="translate(0.35,14.35)"><path d="M0 3.2s0.9-2.25 2.75-2.25 2.75 2.25 2.75 2.25-0.9 2.25-2.75 2.25-2.75-2.25-2.75-2.25z"/><circle cx="2.75" cy="3.2" r="0.82" fill="currentColor" stroke="none"/></g><g transform="translate(14.15,14.35)"><path d="M0 3.2s0.9-2.25 2.75-2.25 2.75 2.25 2.75 2.25-0.9 2.25-2.75 2.25-2.75-2.25-2.75-2.25z"/><circle cx="2.75" cy="3.2" r="0.82" fill="currentColor" stroke="none"/></g></svg>
                 </button>
                 <button type="button" id="dtlb-clear" role="menuitem" title="Effacer le storage">&#x1f5d1;</button>
@@ -503,29 +915,10 @@
       panelEl.classList.add("dtlb-hidden");
     });
 
-    document
-      .getElementById("dtlb-scroll")
-      .addEventListener("click", async () => {
-        await autoScroll();
-        const fresh = scrapeDoctors();
-        const existing = await loadDoctors();
-        allDoctors = mergeDoctors(existing, fresh);
-        await saveDoctors(allDoctors);
-        populateFilters();
-        renderTable(sortDoctors(getFilteredDoctors()));
-      });
-
-    const refreshBtn = document.getElementById("dtlb-refresh");
-    if (refreshBtn) {
-      refreshBtn.addEventListener("click", async () => {
-        const fresh = scrapeDoctors();
-        const existing = await loadDoctors();
-        allDoctors = mergeDoctors(existing, fresh);
-        await saveDoctors(allDoctors);
-        populateFilters();
-        renderTable(sortDoctors(getFilteredDoctors()));
-      });
-    }
+    document.getElementById("dtlb-scroll").addEventListener("click", () => {
+      // "This page": the 20 doctors of the current result page, dates included.
+      runCollection(1);
+    });
 
     document
       .getElementById("dtlb-clear")
@@ -586,35 +979,13 @@
       }
     })();
 
-    (function addMaxiScrollHandlers() {
+    (function initCollectManyHandler() {
       const btn = document.getElementById("dtlb-maxiscroll");
-      function buildUrls(pageCount) {
-        const u = new URL(window.location.href);
-        u.searchParams.delete("page");
-        u.searchParams.delete("dtlb_autoscroll");
-        const urls = [];
-        for (let p = 1; p <= 1 + pageCount; p++) {
-          u.searchParams.set("page", String(p));
-          u.searchParams.set("dtlb_autoscroll", "1");
-          urls.push(u.toString());
-        }
-        return urls;
-      }
-      async function runMaxiScroll(pageCount) {
-        btn.disabled = true;
-        try {
-          await chrome.runtime.sendMessage({
-            action: "maxiScroll",
-            urls: buildUrls(pageCount),
-          });
-        } finally {
-          btn.disabled = false;
-        }
-      }
-      btn.addEventListener("click", () => runMaxiScroll(5));
+      // Click: the configured page cap. Right-click: everything the search has.
+      btn.addEventListener("click", () => runCollection(null));
       btn.addEventListener("contextmenu", (e) => {
         e.preventDefault();
-        runMaxiScroll(10);
+        runCollection(DoctolibApi.MAX_MAX_PAGES);
       });
     })();
 
@@ -1010,56 +1381,84 @@
 
     ratingsCache = await loadRatings();
 
-    const fresh = scrapeDoctors();
-    const existing = await loadDoctors();
-    allDoctors = mergeDoctors(existing, fresh);
-    await saveDoctors(allDoctors);
-
+    // Paint what is already stored, then refresh the current result page in the
+    // background. Fetching many pages stays an explicit click.
+    allDoctors = await loadDoctors();
     populateFilters();
     renderTable(sortDoctors(getFilteredDoctors()));
     listenForStorageUpdates();
+
+    runCollection(1);
   }
 
   async function init() {
+    logDebug("init sur", window.location.href);
+
     const params = new URLSearchParams(window.location.search);
-    if (params.get("dtlb_autoscroll") === "1") {
-      await runMaxiScrollPageFlow();
-      return;
-    }
     if (params.get("dtlb_fetch") === "1") {
+      logDebug("mode dtlb_fetch=1 (page profil pour récupérer les tarifs)");
       await tryScrapeTarifs();
       chrome.runtime.sendMessage({ action: "doctolibTabDone" });
       return;
     }
 
-    const isSearchPage = window.location.href.includes("search?");
     const prefs = await new Promise((r) =>
       chrome.storage.local.get(["doctolib_panel_enabled"], r)
     );
     const panelEnabled = prefs.doctolib_panel_enabled !== false;
 
-    if (panelEnabled && isSearchPage) {
+    // What the panel needs is the search context, not a particular URL shape:
+    // the page publishes window.place on every result page. Matching on
+    // "search?" in the URL was a proxy that assumed one URL layout.
+    const hasSearchContext =
+      DoctolibApi.extractPageState(readPageStateHtml()) !== null;
+
+    logDebug(
+      `panel: activé=${panelEnabled}, contexte de recherche=${hasSearchContext}`
+    );
+
+    if (panelEnabled && hasSearchContext) {
       await initPanel();
     } else {
+      logDebug(
+        hasSearchContext
+          ? "panel désactivé dans le popup -> bouton DS uniquement"
+          : "pas de contexte de recherche ici -> bouton DS uniquement"
+      );
       createToggleButton();
     }
 
     tryScrapeTarifs();
   }
 
-  chrome.runtime.onMessage.addListener((msg) => {
-    if (msg.action === "refreshPanel") {
-      (async () => {
-        allDoctors = await loadDoctors();
-        populateFilters();
-        renderTable(sortDoctors(getFilteredDoctors()));
-      })();
-    }
-  });
+  // Unit tests load this file in Node, where there is no extension runtime.
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = {
+      api: DoctolibApi,
+      fetchProviders: fetchProviders,
+      fillAvailabilities: fillAvailabilities,
+    };
+  }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", init);
-  } else {
-    init();
+  // Boot only inside a real extension page, so the file stays loadable as a
+  // plain script (tests, tooling) without side effects.
+  if (typeof chrome !== "undefined" && chrome.runtime && chrome.runtime.id) {
+    logScrapeStatus(
+      "Content script chargé",
+      true,
+      "v" + chrome.runtime.getManifest().version
+    );
+    // Surface any boot failure in the console instead of leaving an unhandled
+    // rejection that is invisible unless the user opens the right tab.
+    const boot = () => {
+      init().catch((err) => {
+        logScrapeStatus("Init", false, (err && err.stack) || String(err));
+      });
+    };
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", boot);
+    } else {
+      boot();
+    }
   }
 })();

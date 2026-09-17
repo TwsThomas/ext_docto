@@ -3,10 +3,6 @@
 const BATCH_SIZE = 2;
 const WAIT_MS = 10000;
 
-let maxiScrollRequestingTabId = null;
-let maxiScrollTabIds = [];
-let maxiScrollDoneCount = 0;
-
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.action === "openDoctoBatch") {
     const doctors = message.doctors || [];
@@ -39,29 +35,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           }
           await new Promise((r) => setTimeout(r, WAIT_MS));
           await chrome.tabs.remove(tabIds);
-        }
-        sendResponse({ ok: true });
-      } catch (err) {
-        sendResponse({ ok: false, error: String(err) });
-      }
-    })();
-    return true;
-  }
-
-  if (message.action === "maxiScroll") {
-    const urls = message.urls || [];
-    if (urls.length === 0 || !sender.tab || !sender.tab.id) {
-      sendResponse({ ok: false });
-      return true;
-    }
-    maxiScrollRequestingTabId = sender.tab.id;
-    maxiScrollTabIds = [];
-    maxiScrollDoneCount = 0;
-    (async () => {
-      try {
-        for (const url of urls) {
-          const tab = await chrome.tabs.create({ url, active: false });
-          maxiScrollTabIds.push(tab.id);
         }
         sendResponse({ ok: true });
       } catch (err) {
@@ -111,34 +84,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.action === "googleRatingDone") {
     if (sender.tab && sender.tab.id) {
       chrome.tabs.remove(sender.tab.id);
-    }
-    return true;
-  }
-
-  if (message.action === "maxiScrollTabDone") {
-    if (!sender.tab || !maxiScrollTabIds.length) {
-      return true;
-    }
-    const id = sender.tab.id;
-    if (maxiScrollTabIds.includes(id)) {
-      maxiScrollDoneCount += 1;
-      if (maxiScrollDoneCount >= maxiScrollTabIds.length) {
-        const tabIds = [...maxiScrollTabIds];
-        const requestingId = maxiScrollRequestingTabId;
-        maxiScrollTabIds = [];
-        maxiScrollRequestingTabId = null;
-        maxiScrollDoneCount = 0;
-        (async () => {
-          await chrome.tabs.remove(tabIds);
-          if (requestingId != null) {
-            try {
-              await chrome.tabs.sendMessage(requestingId, {
-                action: "refreshPanel",
-              });
-            } catch (_) {}
-          }
-        })();
-      }
     }
     return true;
   }

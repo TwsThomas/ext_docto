@@ -3,6 +3,14 @@
 
   const RATINGS_KEY = "doctolib_ratings";
 
+  function logScrapeStatus(topic, ok, details) {
+    const level = ok ? "log" : "warn";
+    const prefix = ok ? "[OK]" : "[FAIL]";
+    console[level](
+      `[DoctolibScraper] ${prefix} ${topic}${details ? " - " + details : ""}`
+    );
+  }
+
   function showToast(msg) {
     let container = document.getElementById("dtlb-toast-container");
     if (!container) {
@@ -51,6 +59,11 @@
   function extractRating() {
     const scoreEl = document.querySelector(".bBvbCc");
     const countEl = document.querySelector(".Rq4Jaf");
+    logScrapeStatus(
+      "Google note div selection",
+      Boolean(scoreEl || countEl),
+      `scoreEl=${Boolean(scoreEl)}, countEl=${Boolean(countEl)}`
+    );
 
     const rawScore = scoreEl ? scoreEl.textContent.trim() : "";
     const rawCount = countEl ? countEl.textContent.trim() : "";
@@ -61,6 +74,12 @@
     const countMatch = rawCount.match(/[\d]+/);
     const count = countMatch ? countMatch[0] : "0";
 
+    const hasRating = score !== "0";
+    logScrapeStatus(
+      "Google note extraction",
+      hasRating,
+      hasRating ? `${score}/5 (${count} avis)` : "score not found (stored 0)"
+    );
     return { score, count };
   }
 
@@ -78,6 +97,7 @@
     });
     existing[name] = rating;
     await chrome.storage.local.set({ [RATINGS_KEY]: existing });
+    logScrapeStatus("Google note store", true, `stored for "${name}"`);
   }
 
   async function init() {

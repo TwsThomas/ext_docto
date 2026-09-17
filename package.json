@@ -1,0 +1,9 @@
+{
+  "name": "ext-docto",
+  "private": true,
+  "description": "Doctolib Synthetizer - Chrome extension. No build step: extension/ is shipped as-is.",
+  "scripts": {
+    "test": "node --test 'tests/*.test.js'",
+    "e2e": "node debug/e2e_live.js 2"
+  }
+}

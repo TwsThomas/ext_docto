@@ -63,6 +63,28 @@
     .meta p {
       margin: 4px 0;
     }
+    .hint {
+      display: block;
+      font-size: 11px;
+      color: #6c757d;
+      margin-top: 2px;
+    }
+    #max-pages {
+      width: 52px;
+      padding: 4px 6px;
+      font: inherit;
+      font-size: 13px;
+      text-align: center;
+      color: #1a1a1a;
+      border: 1px solid #c5cdd6;
+      border-radius: 6px;
+      background: #fff;
+    }
+    #max-pages:focus {
+      outline: 2px solid #107aca;
+      outline-offset: 1px;
+      border-color: #107aca;
+    }
   </style>
 </head>
 <body>
@@ -70,6 +92,13 @@
   <div class="row">
     <span class="toggle-label">Afficher le panel sur les pages de recherche</span>
     <div id="toggle" class="toggle" role="switch" aria-checked="true"></div>
+  </div>
+  <div class="row">
+    <span class="toggle-label">
+      Pages par recherche
+      <span class="hint" id="pages-hint">—</span>
+    </span>
+    <input id="max-pages" type="number" min="1" step="1" aria-describedby="pages-hint">
   </div>
   <div class="meta">
     <p id="version">Version —</p>
